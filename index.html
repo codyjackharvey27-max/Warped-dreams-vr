@@ -17,7 +17,7 @@ button,input{font:inherit;color:#d8d3b8;background:#16201a;border:1px solid #7d8
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;background:#050705}
 </style></head><body>
 <div class="f" style="inset:0;pointer-events:none;background:radial-gradient(transparent 55%,#000c)"></div><div class="f" id="scare" style="inset:0;display:none;pointer-events:none;background:radial-gradient(transparent 30%,#8a0000dd);text-align:center;padding-top:78vh;font-size:40px"></div>
-<div id="start"><h1>DUSTLAB MONKEYS</h1><p id="info">Checking for a VR headset…</p><button id="vr" hidden>Enter VR</button><button id="micb">Enable mic</button><p>Swing your arms to move · Grip: flashlight · Right stick: turn · A or X: reset height · Touch the terminal keys to type</p></div>
+<div id="start"><h1>DUSTLAB MONKEYS</h1><p id="info">Checking for a VR headset…</p><button id="vr" hidden>Enter VR</button><button id="micb">Enable mic</button><p>Swing your arms to move · Grip: flashlight · Right stick: turn · Left stick up or down: your height · A or X: reset height · Touch the terminal keys to type</p></div>
 <div class="f" id="pc"><b>Lab terminal</b>
 <input id="nm" maxlength="12" placeholder="Your name"><button id="save">Change name</button>
 <input id="code" maxlength="8" placeholder="Room code"><button id="join">Join code</button>
@@ -64,13 +64,13 @@ const floor=(x,z,w,d,c,k,y=0)=>mesh(uv(new T.PlaneGeometry(w,d),w/2,d/2),c,x,y,z
 floor(-5,-26,170,180,0x141312,'dirt',-.02);
 const W=0x9a9c9e;const ceil=(w,d,x,z,y)=>mesh(uv(new T.PlaneGeometry(w,d),w/1.5,d/1.5),0x8a8d92,x,y,z,S,'ceil').rotation.x=Math.PI/2;
 /* lab furniture */
-for(const[x1,x2,z1,z2]of[[-6,-3,4,6],[3,6,-6,-4.5],[6.6,8,-1,1]]){box(x1,x2,z1,z2,.9);slab(x2-x1,.1,z2-z1,0xa0a69a,(x1+x2)/2,.85,(z1+z2)/2,'metal');
-for(const x of[x1+.1,x2-.1])for(const z of[z1+.1,z2-.1])cyl(.05,.05,.8,0x666c66,x,.4,z,'metal')}
+for(const[x1,x2,z1,z2]of[[-6,-3,4,6],[3,6,-6,-4.5],[6.6,8,-1,1]]){const h=x1===6.6?.65:.9;box(x1,x2,z1,z2,h);slab(x2-x1,.1,z2-z1,0xa0a69a,(x1+x2)/2,h-.05,(z1+z2)/2,'metal');
+for(const x of[x1+.1,x2-.1])for(const z of[z1+.1,z2-.1])cyl(.05,.05,h-.1,0x666c66,x,(h-.1)/2,z,'metal')}
 const glass=(x,y,z,c)=>{const o={transparent:true,opacity:.75,emissive:c,emissiveIntensity:.35,roughness:.1};mesh(new T.SphereGeometry(.14,14,10),c,x,y+.12,z,S,'noise',o);cyl(.045,.05,.22,c,x,y+.32,z,'noise',S,o)};
 for(let i=0;i<5;i++){glass(-5.6+i*.55,.9,5,[0x5fae52,0x9c8a3a,0x4a8a8a][i%3]);glass(3.4+i*.55,.9,-5.2,0x5fae52)}
 for(let i=0;i<3;i++){const x=-7.6,z=-5+i*1.5;cyl(.45,.45,.3,0x555b55,x,.15,z,'metal');cyl(.38,.38,1.8,0x3f7f5a,x,1.2,z,'noise',S,{transparent:true,opacity:.4,emissive:0x1d4a2c,roughness:.1});cyl(.45,.45,.3,0x555b55,x,2.25,z,'metal')}
 for(const y of[3.3,3.6])cyl(.09,.09,15.8,0x7a5a3a,0,y,7.8,'metal').rotation.z=Math.PI/2;
-slab(.12,.85,1.3,0x55594f,7.4,1.5,0,'metal');const sc=document.createElement('canvas');sc.width=256;sc.height=160;const sg=sc.getContext('2d');let sct;const scr=new T.Mesh(new T.PlaneGeometry(1.15,.72),new T.MeshBasicMaterial({map:sct=new T.CanvasTexture(sc)}));scr.position.set(7.33,1.5,0);scr.rotation.y=-Math.PI/2;S.add(scr);
+slab(.12,.85,1.3,0x55594f,7.4,1.25,0,'metal');const sc=document.createElement('canvas');sc.width=256;sc.height=160;const sg=sc.getContext('2d');let sct;const scr=new T.Mesh(new T.PlaneGeometry(1.15,.72),new T.MeshBasicMaterial({map:sct=new T.CanvasTexture(sc)}));scr.position.set(7.33,1.25,0);scr.rotation.y=-Math.PI/2;S.add(scr);
 /* rock blockage */
 let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
 function rockGeo(r){const g=new T.IcosahedronGeometry(r,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.22*Math.sin(x*9+y*5)*Math.cos(z*7+x*3);p.setXYZ(i,x*k,y*k*.85,z*k)}g.computeVertexNormals();return g}
@@ -255,15 +255,15 @@ const paint=(g,c)=>g.traverse(m=>{if(m.userData.fur)m.material.color.set(c)});
 function drawScr(){const g=sc.getContext('2d');g.fillStyle='#07140a';g.fillRect(0,0,256,160);g.fillStyle='#9fe07a';g.font='18px monospace';
 ['DUSTLAB TERMINAL','NAME: '+myName,'> '+typed+'_',it?'YOU ARE IT':'',$('st').textContent.slice(0,23)].forEach((t,i)=>g.fillText(t,12,28+i*28));sct.needsUpdate=true}
 const keys=[];
-function key(label,x,z,w){const m=slab(.1,.05,w,0x2b302a,x,.935,z,'metal'),c=document.createElement('canvas');c.width=128;c.height=Math.round(12.8/w);const g=c.getContext('2d');g.fillStyle='#e8e2c0';g.textAlign='center';g.textBaseline='middle';g.font=`bold ${c.height*(label.length>1?.55:.8)}px monospace`;g.fillText(label,64,c.height/2);
-const p=new T.Mesh(new T.PlaneGeometry(w,.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}));p.rotation.order='YXZ';p.rotation.set(-Math.PI/2,-Math.PI/2,0);p.position.set(x,.962,z);S.add(p);m.userData.k=label;m.userData.dyn=true;m.userData.p=p;keys.push(m)}
+function key(label,x,z,w){const m=slab(.1,.05,w,0x2b302a,x,.685,z,'metal'),c=document.createElement('canvas');c.width=128;c.height=Math.round(12.8/w);const g=c.getContext('2d');g.fillStyle='#e8e2c0';g.textAlign='center';g.textBaseline='middle';g.font=`bold ${c.height*(label.length>1?.55:.8)}px monospace`;g.fillText(label,64,c.height/2);
+const p=new T.Mesh(new T.PlaneGeometry(w,.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}));p.rotation.order='YXZ';p.rotation.set(-Math.PI/2,-Math.PI/2,0);p.position.set(x,.712,z);S.add(p);m.userData.k=label;m.userData.dyn=true;m.userData.p=p;keys.push(m)}
 ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((row,r)=>[...row].forEach((ch,i)=>key(ch,7.18-r*.115,(i-(row.length-1)/2)*.13,.11)));
 ['DEL','NAME','JOIN','COLOR','TAG','MIC'].forEach((l,i)=>key(l,6.7,(i-2.5)*.22,.2));
 function press(k){if(k==='DEL')typed=typed.slice(0,-1);else if(k==='NAME'){if(typed){$('nm').value=typed;$('save').onclick();typed=''}}
 else if(k==='JOIN'){$('code').value=typed;$('join').onclick()}else if(k==='COLOR'){ci=(ci+1)%COL.length}
 else if(k==='TAG'){it=!it}else if(k==='MIC')$('mic').onclick();else if(typed.length<8)typed+=k;
 paint(me,it?0xc0392b:COL[ci]);paint(preview,COL[ci]);drawScr()}
-function push(m){tap();press(m.userData.k);m.position.y=m.userData.p.position.y-.045;setTimeout(()=>m.position.y=.935,120)}
+function push(m){tap();press(m.userData.k);m.position.y=m.userData.p.position.y-.045;setTimeout(()=>m.position.y=.685,120)}
 /* mirror, painting, mirror-only witch */
 const me=monkey(myName);me.remove(me.tag);me.head.traverse(o=>o.layers.set(3));
 const MX=4.5,MZ=7.95,rt=new T.WebGLRenderTarget(512,640),mc=new T.PerspectiveCamera();mc.layers.enable(3);rt.texture.repeat.x=-1;rt.texture.offset.x=1;
@@ -397,24 +397,25 @@ const near=safe(px,pz)?0:Math.max(0,1-d/18);beat-=dt;if(beat<0&&near>.05){beat=1
 if((nextGrowl-=dt)<0){nextGrowl=2+Math.random()*(hunted?2:5);if(d<30)growl((1-d/30)*(hunted?.9:.5))}}
 /* controls */
 let yaw=-.0,pitch=0,vel=V(0,0,0),touching=0,wall=false;const drags={};
-function collide(){const p=rig.position,r=.35;wall=false;let ground=0;
+function collide(){const p=rig.position,r=.22;wall=false;let ground=0;
 const head=R.xr.isPresenting?C.position:V(0,0,0),o=head.clone().applyAxisAngle(V(0,1,0),rig.rotation.y);
 for(const b of walls){const x=p.x+o.x,z=p.z+o.z,a=x-(b.x1-r),c=b.x2+r-x,d=z-(b.z1-r),e=b.z2+r-z;
 if(a<=0||c<=0||d<=0||e<=0||b.y0&&p.y+1.45<b.y0)continue;if(p.y>=b.h-.3){ground=Math.max(ground,b.h);continue}
 wall=true;const m=Math.min(a,c,d,e);if(m===a)p.x-=a;else if(m===c)p.x+=c;else if(m===d)p.z-=d;else p.z+=e}
 if(p.y<=ground){p.y=ground;if(vel.y<0)vel.y=0}return ground}
 /* VR: headset and controllers drive the body, arms push off floor and walls */
-const eyes=new T.Group();rig.add(eyes);eyes.add(C);C.position.set(0,0,0);let off=0,calib=true;
+const eyes=new T.Group();rig.add(eyes);eyes.add(C);C.position.set(0,0,0);let off=0,calib=true,tall=0,EYE=1;try{EYE=+localStorage.getItem('dleye')||1}catch(e){}
 const hmd={p:V(0,1.6,0),q:new T.Quaternion()},ctl=[0,1].map(()=>({p:V(0,0,0),q:new T.Quaternion(),v:V(0,0,0),on:false,anchor:null,btn:[],stick:0}));
 const basis=(a,b,c)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(V(...a),V(...b),V(...c))),OFFQ=[basis([0,0,-1],[-1,0,0],[0,1,0]),basis([0,0,1],[1,0,0],[0,1,0])];
-const toWorld=l=>V(l.x,l.y-off,l.z).applyAxisAngle(UP,rig.rotation.y).add(rig.position),reach=h=>toWorld(h.p.clone().sub(hmd.p).multiplyScalar(1.35).add(hmd.p));
+const toWorld=l=>V(l.x,l.y-off,l.z).applyAxisAngle(UP,rig.rotation.y).add(rig.position),reach=h=>toWorld(h.p.clone().sub(hmd.p).multiplyScalar(1.5).add(hmd.p));
 function turn(a){const b=toWorld(hmd.p);rig.rotation.y+=a;const c=toWorld(hmd.p);rig.position.x+=b.x-c.x;rig.position.z+=b.z-c.z}
 function readXR(frame){const ref=R.xr.getReferenceSpace(),vp=frame.getViewerPose(ref);if(!vp)return false;hmd.p.copy(vp.transform.position);hmd.q.copy(vp.transform.orientation);C.position.copy(hmd.p);C.quaternion.copy(hmd.q);
 ctl.forEach(h=>h.on=false);for(const src of frame.session.inputSources){const pose=src.gripSpace&&frame.getPose(src.gripSpace,ref);if(!pose)continue;const i=src.handedness==='left'?0:1,h=ctl[i];h.on=true;h.p.copy(pose.transform.position);h.q.copy(pose.transform.orientation);
 const pad=src.gamepad,b=pad?pad.buttons.map(x=>x.pressed):[];if(b[1]&&!h.btn[1])toggle();if(b[4]&&!h.btn[4])calib=true;h.btn=b;
+if(!i&&pad){const y=pad.axes[3]||0,dir=Math.abs(y)>.7?Math.sign(y):0;if(dir&&dir!==h.stick){EYE=Math.max(.6,Math.min(1.3,EYE-dir*.08));try{localStorage.setItem('dleye',EYE)}catch(e){}}h.stick=dir}
 if(i&&pad){const x=pad.axes[2]||0,dir=Math.abs(x)>.7?Math.sign(x):0;if(dir&&dir!==h.stick)turn(-dir*.524);h.stick=dir}}return true}
 function vrMove(dt,ground){const move=V(0,0,0);let n=0;
-for(const h of ctl){if(!h.on){h.anchor=null;continue}const w=reach(h),floor=w.y<ground+(h.anchor?.1:.06),side=!floor&&walls.some(b=>!b.soft&&w.x>b.x1-.08&&w.x<b.x2+.08&&w.z>b.z1-.08&&w.z<b.z2+.08&&w.y<b.h+.08&&w.y>(b.y0||0)-.08);
+for(const h of ctl){if(!h.on){h.anchor=null;continue}const w=reach(h),floor=w.y<ground+(h.anchor?.12:.1),side=!floor&&walls.some(b=>!b.soft&&w.x>b.x1-.08&&w.x<b.x2+.08&&w.z>b.z1-.08&&w.z<b.z2+.08&&w.y<b.h+.08&&w.y>(b.y0||0)-.08);
 if(!floor&&!side||h.anchor&&w.distanceTo(h.anchor)>.9){h.anchor=null;continue}
 if(!h.anchor){h.anchor=w.clone();if(floor)h.anchor.y=ground+.06;tap()}move.add(h.anchor).sub(w);n++}
 if(n){move.divideScalar(n);rig.position.add(move);vel.lerp(move.divideScalar(Math.max(dt,.008)).clampLength(0,7),.5)}touching=n}
@@ -423,7 +424,7 @@ const yaw=EU.y,yq=new T.Quaternion().setFromAxisAngle(UP,yaw),inv=yq.clone().con
 const add=(p,q)=>{const l=p.clone().sub(me.position).applyQuaternion(inv),lq=inv.clone().multiply(q);k.push(l.x,l.y,l.z,lq.x,lq.y,lq.z,lq.w)};
 add(hw.clone().add(V(0,0,.19).applyQuaternion(headQ)),headQ);
 ctl.forEach((h,i)=>{h.v.copy(h.on?h.anchor||reach(h):hw.clone().add(V(i?.45:-.45,-.8,0).applyQuaternion(yq)));add(h.v,h.on?rigQ.clone().multiply(h.q).multiply(OFFQ[i]):yq)});
-me.pose=k.map(v=>Math.round(v*1000)/1000);poseMonkey(me,me.pose)}
+me.pose=k.map(v=>Math.round(v*1000)/1000);poseMonkey(me,me.pose);me.torso.scale.setScalar(.72);me.torso.position.y+=.34}
 const noVR=()=>$('info').textContent='VR only. Open this game in your VR headset’s browser from an https link.';
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return noVR();$('info').textContent='Clear some space around you.';$('vr').hidden=false;
 $('vr').onclick=async()=>{ambience();try{const ss=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});await R.xr.setSession(ss);calib=true;$('start').style.display='none';ss.addEventListener('end',()=>$('start').style.display='flex')}catch(e){$('info').textContent='VR could not start here. Host the game and open that link in your headset.'}}}).catch(noVR);else noVR();
@@ -443,7 +444,7 @@ for(const list of Object.values(G)){if(list.length<2)continue;const gs=list.map(
 for(const[n,size]of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(gs.reduce((q,g)=>q+g.attributes.position.count,0)*size);let o=0;for(const g of gs){if(g.attributes[n])a.set(g.attributes[n].array,o);o+=g.attributes.position.count*size}out.setAttribute(n,new T.BufferAttribute(a,size))}
 S.add(new T.Mesh(out,list[0].material));for(const m of list)S.remove(m)}}
 R.setAnimationLoop((ms,frame)=>{const dt=Math.min((ms-last)/1000,.05);last=ms;if(!frame||!readXR(frame))return;
-if(calib){calib=false;off=Math.max(0,Math.min(.8,hmd.p.y-1.15));eyes.position.y=-off}
+if(calib){calib=false;tall=0}tall=Math.max(tall,hmd.p.y);off=Math.max(-.4,Math.min(1.5,tall-EYE));eyes.position.y=-off;
 touching=0;vrMove(dt,collide());
 if(!touching){vel.y-=9.8*dt;rig.position.addScaledVector(vel,dt)}
 const g=collide();if(rig.position.y<=g+.01){const f=Math.pow(.12,dt);vel.x*=f;vel.z*=f}
